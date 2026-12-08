@@ -1,0 +1,32 @@
+name: semverspot_flutter
+description: >-
+  SemverSpot for Flutter apps: a gate that checks the version at start and on
+  resume and shows the update dialog, the web reload banner or the blocking
+  page, an About row and a settings row (opt in). English and French.
+version: 0.1.0
+repository: https://github.com/tekaly/semverspot/tree/main/packages_flutter/semverspot_flutter
+# Not on pub.dev yet (the service is not open); pub.dev dependencies only.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.38.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ">=1.5.0"
+  semverspot: ">=0.1.0"
+  shared_preferences: ">=2.5.0"
+  url_launcher: ">=6.3.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ">=2.4.0"
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter

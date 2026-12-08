@@ -1,0 +1,23 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Dart
+.dart_tool/
+build/
+pubspec.lock
+# Local checkouts
+pubspec_overrides.yaml
+
+# Platform folders: created locally when needed (flutter create --platforms).
+android/
+ios/
+linux/
+macos/
+windows/
+web/
+
+.*
+!.gitignore
+!.github/

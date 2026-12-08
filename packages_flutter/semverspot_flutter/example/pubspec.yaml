@@ -1,0 +1,35 @@
+name: semverspot_flutter_example
+description: >-
+  The SemverSpot demo: the rules of a simulated server, a demo app in a phone,
+  desktop or browser frame showing the real dialogs of semverspot_flutter, and
+  the exchange between them. No server: the rule engine runs in the page;
+  or live, a playground on a real api with the app key of a project.
+version: 0.1.2+1
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.38.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  cv: ">=1.1.0"
+  http: ">=1.6.0"
+  material_ui: ">=1.5.0"
+  semverspot_flutter: ">=0.1.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter
+
+flutter:
+  uses-material-design: true

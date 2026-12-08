@@ -1,0 +1,9 @@
+# The SemverSpot packages, resolved together.
+name: _
+publish_to: none
+environment:
+  sdk: ^3.12.0
+workspace:
+  - packages/semverspot
+  - packages_flutter/semverspot_flutter
+  - packages_flutter/semverspot_flutter/example

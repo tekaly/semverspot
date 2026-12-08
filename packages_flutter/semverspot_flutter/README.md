@@ -1,0 +1,48 @@
+# semverspot_flutter
+
+SemverSpot for Flutter apps: a gate that checks the version of the app at
+start and on resume, then shows the update dialog, the reload banner on the
+web or the blocking page when the update is required; an About row and a
+settings row. English and French. Built on `semverspot` (re-exported).
+
+Not published yet: the service is not open (its api url is a placeholder).
+
+## In an app
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:semverspot_flutter/semverspot_flutter.dart';
+
+final semverSpot = SemverSpotClient(
+  appKey: 'ssp_app_...', // public, like a Firebase api key
+  // The last verdict and the snoozes survive a restart.
+  store: SemverSpotSharedPreferencesStore(),
+  info: const SemverSpotInfo(
+    version: '1.0.20+55', // the running version (package_info_plus)
+    platform: 'android',
+    source: 'play',
+  ),
+);
+
+void main() {
+  runApp(
+    MaterialApp(
+      builder: (context, child) =>
+          SemverSpotGate(client: semverSpot, child: child!),
+      home: const HomeScreen(),
+    ),
+  );
+}
+```
+
+Below the gate, `SemverSpotAboutTile` shows the version and the last check,
+`SemverSpotSettingsTile` the opt in and *Check for updates*;
+`SemverSpotGate.of(context)` gives the controller (`checkNow()`).
+
+## The example
+
+`example/` is the SemverSpot demo: the rules of a simulated server, a demo
+app in a phone, desktop or browser frame showing the real dialogs of this
+package, and the exchange between them. With `?api=<api url>&key=<app key>`
+in its link it asks a real api instead (a playground): change the version,
+the platform or the source of the app and see what its users would see.
