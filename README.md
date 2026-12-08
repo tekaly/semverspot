@@ -15,7 +15,7 @@ The packages an app or a deploy tool uses:
 Not on pub.dev yet: the service is not open, its api url is a placeholder.
 `semverspot` depends on pub.dev packages only; `semverspot_flutter` also on
 `tekartik_prefs` and `tekartik_prefs_sdb` (git, for its store in an sdb
-database) until they are published.
+database).
 
 ## Run it
 

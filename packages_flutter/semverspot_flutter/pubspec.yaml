@@ -6,7 +6,7 @@ description: >-
 version: 0.1.0
 repository: https://github.com/tekaly/semverspot/tree/main/packages_flutter/semverspot_flutter
 # Not on pub.dev yet (the service is not open); tekartik_prefs and
-# tekartik_prefs_sdb are git dependencies until they are published.
+# tekartik_prefs_sdb are git dependencies.
 publish_to: none
 
 environment:
@@ -21,7 +21,7 @@ dependencies:
   material_ui: ">=1.5.0"
   semverspot: ">=0.1.0"
   idb_shim: ">=2.9.4"
-  # Not on pub.dev: a git dependency until tekartik_prefs is published.
+  # Not on pub.dev: a git dependency.
   tekartik_prefs:
     git:
       url: https://github.com/tekartik/prefs.dart
