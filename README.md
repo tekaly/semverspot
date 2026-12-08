@@ -12,7 +12,8 @@ The packages an app or a deploy tool uses:
 | [`semverspot_flutter`](packages_flutter/semverspot_flutter) | The Flutter side: the gate (update dialog, web reload banner, blocking page), the About and settings rows, the store (a `KvStore` of tekartik_prefs, in an sdb database of the app), English and French. |
 | [`example`](packages_flutter/semverspot_flutter/example) | The demo (a simulated server, a demo app, the exchange between them) and, with an api and an app key in its link, a playground on a real api. |
 
-Not on pub.dev yet: the service is not open, its api url is a placeholder.
+Not on pub.dev: an app takes the packages from git (this repository). The
+service is not open yet, its api url is a placeholder.
 `semverspot` depends on pub.dev packages only; `semverspot_flutter` also on
 `tekartik_prefs` and `tekartik_prefs_sdb` (git, for its store in an sdb
 database).

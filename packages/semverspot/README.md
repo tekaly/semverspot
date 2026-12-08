@@ -4,7 +4,8 @@ Tell an app whether a newer version is out, recommended or required, and
 where to get it; read the latest version of any app. Pure Dart: the VM,
 Flutter (see `semverspot_flutter` for the widgets) and the web.
 
-Not published yet: the service is not open (its api url is a placeholder).
+Not on pub.dev: an app takes it from git (`tekaly/semverspot`). The service
+is not open yet (its api url is a placeholder).
 
 ## In an app
 

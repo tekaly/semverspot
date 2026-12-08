@@ -5,7 +5,8 @@ start and on resume, then shows the update dialog, the reload banner on the
 web or the blocking page when the update is required; an About row and a
 settings row. English and French. Built on `semverspot` (re-exported).
 
-Not published yet: the service is not open (its api url is a placeholder).
+Not on pub.dev: an app takes it from git (`tekaly/semverspot`). The service
+is not open yet (its api url is a placeholder).
 
 ## In an app
 

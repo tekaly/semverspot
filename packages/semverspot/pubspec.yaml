@@ -7,7 +7,7 @@ description: >-
   service runs.
 version: 0.1.0
 repository: https://github.com/tekaly/semverspot/tree/main/packages/semverspot
-# Not on pub.dev yet (the service is not open); pub.dev dependencies only.
+# Never published: apps take it from git (tekaly/semverspot).
 publish_to: none
 
 environment:
