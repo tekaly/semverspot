@@ -50,6 +50,30 @@ void main() {
     );
   });
 
+  test('clear and close', () async {
+    var store = SemverSpotSdbStore(sdbFactory: sdbFactory);
+    expect(store.name, semverSpotSdbStoreDefaultName);
+    // Closing a store never opened is fine.
+    await store.close();
+    await store.write('semverspot.bucket', '42');
+    await store.write('semverspot.skipped', '1.1.0');
+    // Closed then opened again at the next read.
+    await store.close();
+    expect(await store.read('semverspot.bucket'), '42');
+    await store.clear();
+    expect(await store.read('semverspot.bucket'), isNull);
+    expect(await store.read('semverspot.skipped'), isNull);
+    // Usable after a clear.
+    await store.write('semverspot.bucket', '7');
+    expect(
+      await SemverSpotSdbStore(
+        sdbFactory: sdbFactory,
+      ).read('semverspot.bucket'),
+      '7',
+    );
+    await store.close();
+  });
+
   test('on any KvStore', () async {
     var values = <String, String>{};
     var store = SemverSpotKvStore(

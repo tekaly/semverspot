@@ -52,3 +52,5 @@ app in a phone, desktop or browser frame showing the real dialogs of this
 package, and the exchange between them. With `?api=<api url>&key=<app key>`
 in its link it asks a real api instead (a playground): change the version,
 the platform or the source of the app and see what its users would see.
+Its demo device keeps its values in a `SemverSpotSdbStore` (the browser's
+IndexedDB on the web), emptied at each fresh install.

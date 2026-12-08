@@ -4,7 +4,7 @@ library;
 
 import 'package:idb_shim/sdb/sdb.dart';
 import 'package:semverspot/semverspot.dart';
-import 'package:tekartik_prefs_sdb/prefs_light.dart';
+import 'package:tekartik_prefs_sdb/prefs_async.dart';
 
 /// The name of the database of a [SemverSpotSdbStore] when none is given.
 const semverSpotSdbStoreDefaultName = 'semverspot.db';
@@ -28,20 +28,81 @@ class SemverSpotKvStore implements SemverSpotStore {
 
 /// A [SemverSpotStore] in an sdb database: the last verdict, the bucket and
 /// the snoozes survive a restart (indexed_db on the web, a file elsewhere,
-/// as [sdbFactory] does).
+/// as the factory does).
 ///
 /// The app gives its own factory, already scoped to it (`getSdbFactory` of
 /// tekartik_app_flutter_idb, or a factory's `sandbox(path:)`), so that the
 /// database sits with the app's other data. The database opens at the first
 /// read or write.
 class SemverSpotSdbStore extends SemverSpotKvStore {
+  final _SemverSpotSdbPrefs _prefs;
+
+  SemverSpotSdbStore._(this._prefs) : super(_prefs.kvStore);
+
   /// A store in the database [name] of [sdbFactory]
   /// ([semverSpotSdbStoreDefaultName] when null).
-  SemverSpotSdbStore({required SdbFactory sdbFactory, String? name})
-    : super(
-        getPrefsLightSdb(
-          sdbFactory,
-          name: name ?? semverSpotSdbStoreDefaultName,
-        ).kvStore,
+  factory SemverSpotSdbStore({required SdbFactory sdbFactory, String? name}) =>
+      SemverSpotSdbStore._(
+        _SemverSpotSdbPrefs(
+          getPrefsAsyncFactorySdb(sdbFactory),
+          name ?? semverSpotSdbStoreDefaultName,
+        ),
       );
+
+  /// The name of the database.
+  String get name => _prefs.name;
+
+  /// Forgets every value (as a fresh install): the bucket, the cached
+  /// verdicts, the snoozes and the skipped version.
+  Future<void> clear() => _prefs.clear();
+
+  /// Closes the database; the next read or write opens it again.
+  Future<void> close() => _prefs.close();
+}
+
+/// The prefs of a [SemverSpotSdbStore], opened at the first use.
+class _SemverSpotSdbPrefs {
+  final PrefsAsyncFactory factory;
+  final String name;
+
+  /// Kept once opened (no completed future kept, see [_open]).
+  PrefsAsync? _prefs;
+
+  /// Only while the prefs are opening.
+  Future<PrefsAsync>? _opening;
+
+  _SemverSpotSdbPrefs(this.factory, this.name);
+
+  Future<PrefsAsync> _open() async {
+    var prefs = _prefs;
+    if (prefs != null) {
+      return prefs;
+    }
+    var opening = _opening ??= factory.openPreferences(name);
+    try {
+      return _prefs = await opening;
+    } finally {
+      if (identical(_opening, opening)) {
+        _opening = null;
+      }
+    }
+  }
+
+  late final kvStore = KvStore(
+    getString: (key) async => (await _open()).getString(key),
+    setString: (key, value) async =>
+        (await _open()).kvStore.setString(key, value),
+  );
+
+  Future<void> clear() async => (await _open()).clear();
+
+  Future<void> close() async {
+    var opening = _opening;
+    if (opening != null) {
+      await opening;
+    }
+    var prefs = _prefs;
+    _prefs = null;
+    await prefs?.close();
+  }
 }

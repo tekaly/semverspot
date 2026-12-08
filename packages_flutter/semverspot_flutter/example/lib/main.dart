@@ -22,6 +22,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:idb_shim/sdb/sdb.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:semverspot_flutter/semverspot_flutter.dart';
 
@@ -43,6 +44,11 @@ Future<void> main() async {
     Uri.base,
     onUri: _setLocation,
     browserLang: PlatformDispatcher.instance.locale.languageCode,
+    // The values of the demo device: in the browser's IndexedDB on the web
+    // (the site's own); elsewhere in a memory database, as the demo starts
+    // each device as a fresh install anyway. A real app gives its own
+    // factory, scoped to it (getSdbFactory of tekartik_app_flutter_idb).
+    sdbFactory: kIsWeb ? sdbFactoryWeb : newSdbFactoryMemory(),
   );
   runApp(DemoApp(demo: demo));
   await demo.init();

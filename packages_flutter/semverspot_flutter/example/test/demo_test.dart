@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:idb_shim/sdb/sdb.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:semverspot_flutter/semverspot_flutter.dart';
 import 'package:semverspot_flutter_example/src/demo_controller.dart';
@@ -90,6 +91,30 @@ void main() {
       demo.dispose();
     });
   });
+
+  test(
+    'the device in an sdb database, emptied at each fresh install',
+    () async {
+      var sdbFactory = newSdbFactoryMemory();
+      var demo = DemoController.fromUri(
+        Uri.parse('https://x.example/?scenario=required'),
+        random: Random(1),
+        sdbFactory: sdbFactory,
+      );
+      expect(demo.store, isA<SemverSpotSdbStore>());
+      await demo.init();
+      // The same database, as the app would open it again.
+      var database = SemverSpotSdbStore(sdbFactory: sdbFactory);
+      expect(await database.read('semverspot.bucket'), '${demo.bucket}');
+      await database.write('semverspot.skipped', '1.1.0');
+      await demo.resetDevice();
+      expect(await database.read('semverspot.skipped'), isNull);
+      // The new install drew its bucket again.
+      expect(await database.read('semverspot.bucket'), '${demo.bucket}');
+      await database.close();
+      demo.dispose();
+    },
+  );
 
   testWidgets('available: the dialog, the store, then 1.1.0 is up to date', (
     tester,

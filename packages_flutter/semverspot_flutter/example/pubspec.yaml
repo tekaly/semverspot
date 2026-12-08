@@ -20,6 +20,7 @@ dependencies:
     sdk: flutter
   cv: ">=1.1.0"
   http: ">=1.6.0"
+  idb_shim: ">=2.9.4"
   material_ui: ">=1.5.0"
   semverspot_flutter: ">=0.1.0"
 

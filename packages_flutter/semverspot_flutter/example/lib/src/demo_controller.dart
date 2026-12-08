@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:cv/cv_json.dart';
 import 'package:http/http.dart' as http;
+import 'package:idb_shim/sdb/sdb.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:semverspot_flutter/semverspot_flutter.dart';
 
@@ -214,8 +215,12 @@ class DemoController extends ChangeNotifier {
   /// True when the app asks through its backend (the server key).
   var throughBackend = false;
 
-  /// The values the app keeps on the device.
-  var store = SemverSpotMemoryStore();
+  /// The values the app keeps on the device: in an sdb database
+  /// ([_sdbStore], emptied at each fresh install), or in memory without one.
+  late SemverSpotStore store = _sdbStore ?? SemverSpotMemoryStore();
+
+  /// The sdb store of the device, when the demo has a factory.
+  final SemverSpotSdbStore? _sdbStore;
 
   /// The client of the running app.
   late SemverSpotClient client;
@@ -272,14 +277,20 @@ class DemoController extends ChangeNotifier {
   /// The demo of the url [uri] (the page's location), in [browserLang] when
   /// it does not say, telling each change to [onUri]. The live mode asks
   /// the real api through `liveClient` (a new client per question when
-  /// null).
+  /// null). The device keeps its values in a database of `sdbFactory`, in
+  /// memory when null (the widget tests: the memory sdb commits on a timer
+  /// that their fake clock runs only when they pump).
   DemoController.fromUri(
     Uri uri, {
     this.onUri,
     String? browserLang,
     Random? random,
     this._liveClient,
-  }) : _random = random ?? Random() {
+    SdbFactory? sdbFactory,
+  }) : _random = random ?? Random(),
+       _sdbStore = sdbFactory == null
+           ? null
+           : SemverSpotSdbStore(sdbFactory: sdbFactory) {
     var params = uri.queryParameters;
     var scenario =
         semverSpotScenario(params['scenario'] ?? '') ??
@@ -443,11 +454,21 @@ class DemoController extends ChangeNotifier {
     }
   }
 
-  /// A fresh install of [scenario]: a new store, its bucket ([bucket] when
-  /// given), its cached verdict when it starts from one (not in the live
+  /// Empties the store of the device (a fresh install).
+  Future<void> _emptyStore() async {
+    var sdbStore = _sdbStore;
+    if (sdbStore == null) {
+      store = SemverSpotMemoryStore();
+    } else {
+      await sdbStore.clear();
+    }
+  }
+
+  /// A fresh install of [scenario]: an empty store, its bucket ([bucket]
+  /// when given), its cached verdict when it starts from one (not in the live
   /// mode).
   Future<void> _setupDevice(SemverSpotScenario scenario, {int? bucket}) async {
-    store = SemverSpotMemoryStore();
+    await _emptyStore();
     _newSimulated();
     var client = _newClient();
     if (bucket != null) {
@@ -618,7 +639,7 @@ class DemoController extends ChangeNotifier {
   /// Forgets the snoozes, the skipped version, the cached verdict and the
   /// bucket (a new one is drawn); the app starts again.
   Future<void> resetDevice() async {
-    store = SemverSpotMemoryStore();
+    await _emptyStore();
     exchanges.clear();
     await restart();
   }
@@ -718,6 +739,10 @@ class DemoController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _gate?.removeListener(_notify);
+    var sdbStore = _sdbStore;
+    if (sdbStore != null) {
+      unawaited(sdbStore.close());
+    }
     super.dispose();
   }
 }
