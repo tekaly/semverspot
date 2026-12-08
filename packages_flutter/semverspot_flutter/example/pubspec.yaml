@@ -4,7 +4,7 @@ description: >-
   desktop or browser frame showing the real dialogs of semverspot_flutter, and
   the exchange between them. No server: the rule engine runs in the page;
   or live, a playground on a real api with the app key of a project.
-version: 0.1.3+2
+version: 0.1.4+3
 publish_to: none
 
 environment:
