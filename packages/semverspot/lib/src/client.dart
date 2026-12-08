@@ -18,7 +18,8 @@ import 'platform.dart';
 import 'version.dart';
 
 /// Where a client keeps its few values (the last verdict, the bucket, the
-/// snoozes): `shared_preferences` in a Flutter app, memory by default.
+/// snoozes): an sdb database in a Flutter app (`SemverSpotSdbStore` of
+/// semverspot_flutter), memory by default.
 abstract interface class SemverSpotStore {
   /// The value of [key], or null.
   Future<String?> read(String key);

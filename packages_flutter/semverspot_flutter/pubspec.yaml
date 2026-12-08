@@ -5,7 +5,8 @@ description: >-
   page, an About row and a settings row (opt in). English and French.
 version: 0.1.0
 repository: https://github.com/tekaly/semverspot/tree/main/packages_flutter/semverspot_flutter
-# Not on pub.dev yet (the service is not open); pub.dev dependencies only.
+# Not on pub.dev yet (the service is not open); tekartik_prefs and
+# tekartik_prefs_sdb are git dependencies until they are published.
 publish_to: none
 
 environment:
@@ -19,13 +20,21 @@ dependencies:
     sdk: flutter
   material_ui: ">=1.5.0"
   semverspot: ">=0.1.0"
-  shared_preferences: ">=2.5.0"
+  idb_shim: ">=2.9.4"
+  # Not on pub.dev: a git dependency until tekartik_prefs is published.
+  tekartik_prefs:
+    git:
+      url: https://github.com/tekartik/prefs.dart
+      path: prefs
+  tekartik_prefs_sdb:
+    git:
+      url: https://github.com/tekartik/prefs.dart
+      path: prefs_sdb
   url_launcher: ">=6.3.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  shared_preferences_platform_interface: ">=2.4.0"
   tekartik_lints_flutter:
     git:
       url: https://github.com/tekartik/common_flutter.dart

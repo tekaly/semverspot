@@ -9,11 +9,13 @@ The packages an app or a deploy tool uses:
 | Package | What |
 | --- | --- |
 | [`semverspot`](packages/semverspot) | Pure Dart (VM, Flutter, web): the models, the rule engine, the client (cache, fails open, rollout bucket, snooze and skip, opt in), the backend client (server key), the publish client and the `semverspot` command (`publish`, `release`, `latest`, `check`). |
-| [`semverspot_flutter`](packages_flutter/semverspot_flutter) | The Flutter side: the gate (update dialog, web reload banner, blocking page), the About and settings rows, the shared preferences store, English and French. |
+| [`semverspot_flutter`](packages_flutter/semverspot_flutter) | The Flutter side: the gate (update dialog, web reload banner, blocking page), the About and settings rows, the store (a `KvStore` of tekartik_prefs, in an sdb database of the app), English and French. |
 | [`example`](packages_flutter/semverspot_flutter/example) | The demo (a simulated server, a demo app, the exchange between them) and, with an api and an app key in its link, a playground on a real api. |
 
 Not on pub.dev yet: the service is not open, its api url is a placeholder.
-The packages depend on pub.dev packages only.
+`semverspot` depends on pub.dev packages only; `semverspot_flutter` also on
+`tekartik_prefs` and `tekartik_prefs_sdb` (git, for its store in an sdb
+database) until they are published.
 
 ## Run it
 

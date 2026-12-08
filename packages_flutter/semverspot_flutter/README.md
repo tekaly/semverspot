@@ -12,11 +12,17 @@ Not published yet: the service is not open (its api url is a placeholder).
 ```dart
 import 'package:flutter/material.dart';
 import 'package:semverspot_flutter/semverspot_flutter.dart';
+// The app's sdb factory, on every platform (or sdbFactoryWeb of
+// package:idb_shim/sdb/sdb.dart for a web only app).
+import 'package:tekartik_app_flutter_idb/sdb.dart';
 
 final semverSpot = SemverSpotClient(
   appKey: 'ssp_app_...', // public, like a Firebase api key
-  // The last verdict and the snoozes survive a restart.
-  store: SemverSpotSharedPreferencesStore(),
+  // The last verdict and the snoozes survive a restart: a database
+  // (`semverspot.db` by default) of the app's own sdb factory.
+  store: SemverSpotSdbStore(
+    sdbFactory: getSdbFactory(packageName: 'com.example.app'),
+  ),
   info: const SemverSpotInfo(
     version: '1.0.20+55', // the running version (package_info_plus)
     platform: 'android',
