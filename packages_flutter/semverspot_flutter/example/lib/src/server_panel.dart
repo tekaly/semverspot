@@ -64,7 +64,7 @@ class DemoServerPanel extends StatelessWidget {
       children: [
         Text(texts.server, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
-        DemoLiveCard(demo: demo),
+        if (demo.liveAllowed) DemoLiveCard(demo: demo),
         // The live mode: the rules are in the console of the project.
         if (!demo.live) ...[
           const SizedBox(height: 12),

@@ -15,41 +15,19 @@
 /// ```
 ///
 /// A server key (for *Through the backend*) is typed in the page only.
+///
+/// `main_demo.dart` is the same demo without any api nor database.
 library;
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:idb_shim/sdb/sdb.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:semverspot_flutter/semverspot_flutter.dart';
 
-import 'src/demo_controller.dart';
-import 'src/demo_page.dart';
+import 'src/demo_run.dart';
 
-/// Sets the page's location to [uri] (the state of the demo), on the web.
-void _setLocation(Uri uri) {
-  if (kIsWeb) {
-    unawaited(SystemNavigator.routeInformationUpdated(uri: uri, replace: true));
-  }
-}
-
-Future<void> main() async {
-  usePathUrlStrategy();
-  WidgetsFlutterBinding.ensureInitialized();
-  initSemverSpotBuilders();
-  var demo = DemoController.fromUri(
-    Uri.base,
-    onUri: _setLocation,
-    browserLang: PlatformDispatcher.instance.locale.languageCode,
-    // The values of the demo device: in the browser's IndexedDB on the web
-    // (the site's own); elsewhere in a memory database, as the demo starts
-    // each device as a fresh install anyway. A real app gives its own
-    // factory, scoped to it (getSdbFactory of tekartik_app_flutter_idb).
-    sdbFactory: kIsWeb ? sdbFactoryWeb : newSdbFactoryMemory(),
-  );
-  runApp(DemoApp(demo: demo));
-  await demo.init();
-}
+Future<void> main() => runDemo(
+  // The values of the demo device: in the browser's IndexedDB on the web
+  // (the site's own); elsewhere in a memory database, as the demo starts
+  // each device as a fresh install anyway. A real app gives its own
+  // factory, scoped to it (getSdbFactory of tekartik_app_flutter_idb).
+  sdbFactory: kIsWeb ? sdbFactoryWeb : newSdbFactoryMemory(),
+);

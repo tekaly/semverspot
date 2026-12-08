@@ -257,6 +257,10 @@ class DemoController extends ChangeNotifier {
   /// kept in the page only, never in the link.
   String? liveServerKey;
 
+  /// False in the demo build (`main_demo.dart`): the simulated server only,
+  /// never a real api, whatever the link says.
+  final bool liveAllowed;
+
   /// True when the questions go to the real api at [liveApiUrl].
   bool get live => liveApiUrl != null;
 
@@ -279,7 +283,8 @@ class DemoController extends ChangeNotifier {
   /// the real api through `liveClient` (a new client per question when
   /// null). The device keeps its values in a database of `sdbFactory`, in
   /// memory when null (the widget tests: the memory sdb commits on a timer
-  /// that their fake clock runs only when they pump).
+  /// that their fake clock runs only when they pump). Without [liveAllowed]
+  /// the link's api is ignored and the live mode is not offered.
   DemoController.fromUri(
     Uri uri, {
     this.onUri,
@@ -287,6 +292,7 @@ class DemoController extends ChangeNotifier {
     Random? random,
     this._liveClient,
     SdbFactory? sdbFactory,
+    this.liveAllowed = true,
   }) : _random = random ?? Random(),
        _sdbStore = sdbFactory == null
            ? null
@@ -325,7 +331,9 @@ class DemoController extends ChangeNotifier {
     _initialBucket = int.tryParse(params['bucket'] ?? '') ?? scenario.bucket;
     _initialScenario = scenario;
     // The live mode: a real api, from the link or the build.
-    liveApiUrl = _empty(params['api']) ?? _empty(demoLiveApiUrlDefine);
+    liveApiUrl = liveAllowed
+        ? _empty(params['api']) ?? _empty(demoLiveApiUrlDefine)
+        : null;
     if (live) {
       liveAppKey = _empty(params['key']) ?? _empty(demoLiveAppKeyDefine);
       if (!params.containsKey('s')) {
@@ -554,12 +562,15 @@ class DemoController extends ChangeNotifier {
 
   /// Asks the real api at [apiUrl] with [appKey] (public), and [serverKey]
   /// through the backend (kept in the page only): a fresh install of the
-  /// device, which checks.
+  /// device, which checks. Nothing without [liveAllowed].
   Future<void> goLive({
     required String apiUrl,
     String? appKey,
     String? serverKey,
   }) async {
+    if (!liveAllowed) {
+      return;
+    }
     var wasLive = live;
     liveApiUrl = apiUrl.trim();
     liveAppKey = _empty(appKey?.trim());

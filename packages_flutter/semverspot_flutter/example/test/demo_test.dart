@@ -27,6 +27,7 @@ Future<({DemoController demo, List<Uri> uris})> pumpDemo(
   String query, {
   Size size = const Size(1600, 1200),
   http.Client? liveClient,
+  bool liveAllowed = true,
 }) async {
   tester.view
     ..physicalSize = size
@@ -38,6 +39,7 @@ Future<({DemoController demo, List<Uri> uris})> pumpDemo(
     onUri: uris.add,
     random: Random(1),
     liveClient: liveClient,
+    liveAllowed: liveAllowed,
   );
   addTearDown(demo.dispose);
   await tester.pumpWidget(DemoApp(demo: demo));
@@ -256,6 +258,38 @@ void main() {
       expect(uri.queryParameters['key'], 'ssp_app_live');
       expect(uri.queryParameters.containsKey('scenario'), isFalse);
       expect(uri.toString(), isNot(contains('ssp_server_secret')));
+    });
+
+    test('the demo build: the api of the link ignored, never live', () async {
+      var demo = DemoController.fromUri(
+        Uri.parse(
+          'https://x.example/?api=https://api.example.com&key=ssp_app_live',
+        ),
+        liveAllowed: false,
+      );
+      expect(demo.live, isFalse);
+      expect(demo.toUri().queryParameters.containsKey('api'), isFalse);
+      await demo.init();
+      await demo.goLive(apiUrl: 'https://api.example.com', appKey: 'k');
+      expect(demo.live, isFalse);
+      demo.dispose();
+    });
+
+    testWidgets('the demo build: no live card, no request to the api', (
+      tester,
+    ) async {
+      var api = fakeApi('required');
+      var (:demo, uris: _) = await pumpDemo(
+        tester,
+        '?api=https://api.example.com&key=ssp_app_live&scenario=required',
+        liveClient: api.client,
+        liveAllowed: false,
+      );
+      expect(find.byKey(const ValueKey('demo_live')), findsNothing);
+      expect(demo.live, isFalse);
+      // The simulated server answered: the blocking page of the scenario.
+      expect(_page, findsOneWidget);
+      expect(api.requests, isEmpty);
     });
 
     testWidgets('a real api: its answer, the version changed, back', (
