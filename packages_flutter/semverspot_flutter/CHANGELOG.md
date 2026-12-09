@@ -7,4 +7,5 @@
   `semverspot` from git, as the apps take this package. A tap on the About
   row (or *Check now*) checks and answers: the gate's dialog, banner or page,
   else a line (`semverSpotCheckAndReport`, the words of
-  `semverSpotCheckWords`).
+  `semverSpotCheckWords`); that check skips every cache
+  (`checkNow(fresh: true)`).

@@ -94,12 +94,15 @@ class SemverSpotGateController extends ChangeNotifier {
   }
 
   /// Asks the service now and shows what its verdict calls for.
-  Future<SemverSpotCheck> checkNow() async {
+  ///
+  /// [fresh] for a check the user asked for (the version row, *Check
+  /// now*): no cache on the way answers it, see [SemverSpotClient.check].
+  Future<SemverSpotCheck> checkNow({bool fresh = false}) async {
     var generation = ++_generation;
     _running++;
     _notify();
     try {
-      var check = await client.check();
+      var check = await client.check(fresh: fresh);
       await _apply(check, generation);
       return check;
     } finally {

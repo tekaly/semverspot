@@ -45,7 +45,10 @@ void main() {
 Below the gate, `SemverSpotAboutTile` shows the version and what the last
 check found; a tap checks again and answers. `SemverSpotSettingsTile` shows
 the opt in and *Check for updates*, its *Check now* answers the same way;
-`SemverSpotGate.of(context)` gives the controller (`checkNow()`).
+`SemverSpotGate.of(context)` gives the controller (`checkNow()`). These two
+taps ask past every cache (`checkNow(fresh: true)`): a release published a
+minute ago is seen, where the automatic checks (start, back to the app) may
+get an answer up to 5 minutes old from the CDN.
 
 The answer is the gate's dialog, banner or required page when the verdict
 calls for one, else a line at the bottom of the screen with the update

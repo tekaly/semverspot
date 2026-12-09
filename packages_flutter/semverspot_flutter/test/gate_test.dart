@@ -301,6 +301,11 @@ void main() {
       await tester.tap(aboutTile);
       await settle(tester);
       expect(fetcher.questions.length, asked + 1);
+      // The start check may share a cached answer, the tap asks past
+      // every cache.
+      var questions = fetcher.questions.cast<SemverSpotQuestion>();
+      expect(questions.first.fresh.v, isNull);
+      expect(questions.last.fresh.v, isNotNull);
       expect(find.text('Version 1.0.0: up to date'), findsOneWidget);
       // Nothing to do: no button.
       expect(find.byType(SnackBarAction), findsNothing);

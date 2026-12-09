@@ -53,7 +53,8 @@ String semverSpotCheckWords(
 }
 
 /// Checks the version now, as the user asked ([controller] of the nearest
-/// [SemverSpotGate] when null), and answers: the gate shows its dialog, its
+/// [SemverSpotGate] when null), past every cache (`fresh`: a release
+/// published a minute ago is seen), and answers: the gate shows its dialog, its
 /// banner or its required page when the verdict calls for one; otherwise a
 /// line at the bottom of the screen (a [SnackBar] of the nearest
 /// [ScaffoldMessenger]) says what the check found ([semverSpotCheckWords]:
@@ -76,7 +77,7 @@ Future<SemverSpotCheck?> semverSpotCheckAndReport(
   texts ??= SemverSpotFlutterTexts.of(context);
   version ??= controller.client.versionText;
   var messenger = ScaffoldMessenger.maybeOf(context);
-  var check = await controller.checkNow();
+  var check = await controller.checkNow(fresh: true);
   if (controller.prompt != SemverSpotPrompt.none || messenger == null) {
     return check;
   }

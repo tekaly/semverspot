@@ -183,6 +183,33 @@ void main() {
       expect(seen.headers.containsKey('authorization'), isFalse);
     });
 
+    test('a check the user asked for has a new url (fresh)', () async {
+      var urls = <Uri>[];
+      var mock = MockClient((request) async {
+        urls.add(request.url);
+        return http.Response(jsonEncode({'status': 'ok'}), 200);
+      });
+      var clock = semverSpotScenarioNow;
+      var client = SemverSpotClient(
+        appKey: '${semverSpotAppKeyPrefix}abc',
+        info: const SemverSpotInfo(version: '1.0.0', platform: 'web'),
+        fetcher: SemverSpotHttpFetcher(client: mock),
+        clock: () => clock,
+      );
+      await client.check();
+      expect(urls.last.queryParameters.containsKey('fresh'), isFalse);
+      await client.check(fresh: true);
+      expect(
+        urls.last.queryParameters['fresh'],
+        '${clock.millisecondsSinceEpoch}',
+      );
+      clock = clock.add(const Duration(seconds: 1));
+      await client.check(fresh: true);
+      expect(urls.toSet(), hasLength(3));
+      await client.check();
+      expect(urls.last, urls.first);
+    });
+
     test('an error answer is an exception, the app runs', () async {
       var mock = MockClient(
         (request) async => http.Response(
@@ -227,9 +254,16 @@ void main() {
       expect(calls, hasLength(1));
       expect(calls.single.headers['authorization'], 'Bearer ssp_server_secret');
       expect(calls.single.url.queryParameters.containsKey('key'), isFalse);
+      await server.check(
+        SemverSpotQuestion()
+          ..version.v = '1.0.0'
+          ..platform.v = 'android'
+          ..fresh.v = 1,
+      );
+      expect(calls, hasLength(2), reason: 'fresh: past the 5 minutes');
       clock = clock.add(const Duration(minutes: 6));
       await server.check(question);
-      expect(calls, hasLength(2));
+      expect(calls, hasLength(3));
     });
 
     test('publish client', () async {

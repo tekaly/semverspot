@@ -338,7 +338,12 @@ class SemverSpotClient {
   /// Asks the service (at most [timeout]) and keeps the answer. Without an
   /// answer, the cached verdict of this version (a cached `required` still
   /// blocks), else `ok`: the app always runs.
-  Future<SemverSpotCheck> check() async {
+  ///
+  /// [fresh] for a check the user asked for: the question carries
+  /// [SemverSpotQuestion.fresh], so no cache on the way answers it (an
+  /// automatic check leaves it false: its answer may be up to 5 minutes
+  /// old, spec §3.5).
+  Future<SemverSpotCheck> check({bool fresh = false}) async {
     if (!await isEnabled()) {
       return _last = SemverSpotCheck(
         verdict: SemverSpotVerdict()..status.v = SemverSpotStatus.ok,
@@ -346,6 +351,10 @@ class SemverSpotClient {
       );
     }
     try {
+      var question = this.question;
+      if (fresh) {
+        question.fresh.v = _now().millisecondsSinceEpoch;
+      }
       var verdict = await fetcher.check(question).timeout(timeout);
       var now = _now();
       await store.write(_keyVerdict(versionText), verdict.toJson());

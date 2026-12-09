@@ -75,6 +75,14 @@ class SemverSpotQuestion extends CvModelBase {
   /// The client and its version (`dart-0.1.0`), for support.
   final sdk = CvField<String>('sdk');
 
+  /// Set only on a check the user asked for (the version row, *Check
+  /// now*): the time of the question in milliseconds since the epoch. It
+  /// makes the url new, so neither the CDN, the browser cache nor a
+  /// backend's cache (`SemverSpotServerClient`) answers it: the user sees
+  /// a release published a minute ago. The service ignores its value. The
+  /// automatic checks leave it out and share the cached answer.
+  final fresh = CvField<int>('fresh');
+
   @override
   CvFields get fields => [
     key,
@@ -87,6 +95,7 @@ class SemverSpotQuestion extends CvModelBase {
     arch,
     lang,
     sdk,
+    fresh,
   ];
 }
 

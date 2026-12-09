@@ -112,7 +112,9 @@ app that promises to send nothing unless asked).
 - *Server track: the app key sees nothing*: a beta track answers the server
   key only. Switch to *Through your backend*: the beta 1.1.0-rc1 is offered.
 - **Request**: the url the app asks, and the same request as a `curl`
-  command for the real service.
+  command for the real service. A tap on the version row adds `fresh`
+  (the time): a new url, so no cache answers it, where the automatic
+  checks share an answer the CDN keeps 5 minutes.
 - **Answer**: the JSON the service answers (its status: up to date,
   available, recommended, required).
 - **On the device**: the verdict, the bucket and what the app shows.

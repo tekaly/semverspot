@@ -40,12 +40,20 @@ switch (check.status) {
 a full page) after the user's snoozes and skips; `client.latest()` lists the
 latest release of each public track.
 
+An answer may be 5 minutes old: the CDN keeps it, as the browser does for a
+minute, so a release reaches the installs within 5 minutes plus their own
+interval. A check the user asked for (a button) is
+`client.check(fresh: true)`: its url carries `fresh` (the time), so no cache
+answers it, and a release published a minute ago is seen. The automatic
+checks leave it out.
+
 ## Through your own backend
 
 A track may be readable with the secret server key only (a beta for your
 testers). Your backend asks with `SemverSpotServerClient(serverKey: ...)`
-(answers kept 5 minutes) and returns the verdict as it is; the app asks your
-backend through a `SemverSpotFunctionFetcher`.
+(answers kept 5 minutes, except a question with `fresh`) and returns the
+verdict as it is; the app asks your backend through a
+`SemverSpotFunctionFetcher`.
 
 ## In a deploy tool
 
