@@ -13,7 +13,8 @@ The packages an app or a deploy tool uses:
 | [`example`](packages_flutter/semverspot_flutter/example) | The demo (a simulated server, a demo app, the exchange between them) and, with an api and an app key in its link, a playground on a real api. Its [walkthrough](packages_flutter/semverspot_flutter/example/README.md); [try it](https://tkhostelio-dev.web.app/semverspot_demo/). |
 
 Not on pub.dev: an app takes the packages from git (this repository). The
-service is not open yet, its api url is a placeholder.
+service is not open to other apps yet; its api is
+https://semver-spot-api.web.app.
 `semverspot` depends on pub.dev packages only; `semverspot_flutter` also on
 `tekartik_prefs` and `tekartik_prefs_sdb` (git, for its store in an sdb
 database).

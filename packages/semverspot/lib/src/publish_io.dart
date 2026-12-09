@@ -61,7 +61,7 @@ String semverSpotMaskKey(String key) {
 
 /// One publish key of a keys file.
 class SemverSpotKeyEntry {
-  /// The api it publishes to (`https://api.semverspot.example`).
+  /// The api it publishes to (`https://semver-spot-api.web.app`).
   final String apiUrl;
 
   /// The project name it was saved under (`chordelio`).
@@ -86,7 +86,7 @@ class SemverSpotKeyEntry {
 /// project and per api, so a deploy tool names its project only.
 ///
 /// ```json
-/// {"keys": {"https://api.semverspot.example": {"chordelio": "ssp_publish_..."}}}
+/// {"keys": {"https://semver-spot-api.web.app": {"chordelio": "ssp_publish_..."}}}
 /// ```
 class SemverSpotKeysFile {
   /// The file.

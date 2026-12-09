@@ -2,9 +2,9 @@
 /// every client shares.
 library;
 
-/// The api host compiled into the apps. A placeholder until the domain is
-/// chosen (spec §9.2): an app passes its own `apiUrl` meanwhile.
-const semverSpotDefaultApiUrl = 'https://api.semverspot.example';
+/// The api compiled into the apps: the prod api of the service, on its
+/// Firebase Hosting site (no domain of its own).
+const semverSpotDefaultApiUrl = 'https://semver-spot-api.web.app';
 
 /// The path of the check: one install asks for its verdict.
 const semverSpotCheckPath = '/v1/check';

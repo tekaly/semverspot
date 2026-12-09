@@ -6,7 +6,7 @@ web or the blocking page when the update is required; an About row and a
 settings row. English and French. Built on `semverspot` (re-exported).
 
 Not on pub.dev: an app takes it from git (`tekaly/semverspot`). The service
-is not open yet (its api url is a placeholder).
+is not open to other apps yet; its api is https://semver-spot-api.web.app.
 
 ## In an app
 

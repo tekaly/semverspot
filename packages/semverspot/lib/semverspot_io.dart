@@ -7,7 +7,7 @@
 ///   project: 'chordelio',
 ///   track: 'web',
 ///   version: '1.0.25+64',
-///   apiUrl: 'https://api.semverspot.example',
+///   apiUrl: 'https://semver-spot-api.web.app',
 /// );
 /// ```
 library;

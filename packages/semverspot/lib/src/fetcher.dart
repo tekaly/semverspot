@@ -75,7 +75,7 @@ class SemverSpotFunctionFetcher implements SemverSpotFetcher {
 /// Asks the service with a GET (the app key in the query) or, given a
 /// [serverKey], with the key in the `Authorization` header (a backend only).
 class SemverSpotHttpFetcher implements SemverSpotFetcher {
-  /// The api root (`https://api.semverspot.example`).
+  /// The api root (`https://semver-spot-api.web.app`).
   final Uri apiUrl;
 
   /// A server key (secret): sent in the `Authorization` header. Never in an
@@ -84,8 +84,8 @@ class SemverSpotHttpFetcher implements SemverSpotFetcher {
 
   final http.Client? _client;
 
-  /// Asks the service at [apiUrl] (the placeholder default host until the
-  /// domain exists), through [_client] (a new one per call when null), with
+  /// Asks the service at [apiUrl] (the prod api by default),
+  /// through [_client] (a new one per call when null), with
   /// a [serverKey] for a backend.
   SemverSpotHttpFetcher({
     String apiUrl = semverSpotDefaultApiUrl,

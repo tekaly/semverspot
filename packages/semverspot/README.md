@@ -5,7 +5,7 @@ where to get it; read the latest version of any app. Pure Dart: the VM,
 Flutter (see `semverspot_flutter` for the widgets) and the web.
 
 Not on pub.dev: an app takes it from git (`tekaly/semverspot`). The service
-is not open yet (its api url is a placeholder).
+is not open to other apps yet; its api is https://semver-spot-api.web.app.
 
 ## In an app
 
@@ -87,7 +87,7 @@ await semverSpotPublishRelease(
   project: 'chordelio', // its key in the keys file
   track: 'web',
   version: '1.0.24+63',
-  apiUrl: 'https://api.semverspot.example',
+  apiUrl: 'https://semver-spot-api.web.app',
 );
 ```
 
