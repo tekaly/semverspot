@@ -42,9 +42,19 @@ void main() {
 }
 ```
 
-Below the gate, `SemverSpotAboutTile` shows the version and the last check,
-`SemverSpotSettingsTile` the opt in and *Check for updates*;
+Below the gate, `SemverSpotAboutTile` shows the version and what the last
+check found; a tap checks again and answers. `SemverSpotSettingsTile` shows
+the opt in and *Check for updates*, its *Check now* answers the same way;
 `SemverSpotGate.of(context)` gives the controller (`checkNow()`).
+
+The answer is the gate's dialog, banner or required page when the verdict
+calls for one, else a line at the bottom of the screen with the update
+button when there is an update (snoozed or skipped). The words are the same
+in every app, English and French (`semverSpotCheckWords`): *up to date*,
+*newer than the latest release*, *update available (1.1.0)*, *update
+recommended*, *update required*, *could not check*, *update checks are
+off*. Another button of an app gives the same answer with
+`semverSpotCheckAndReport(context)`.
 
 ## The example
 

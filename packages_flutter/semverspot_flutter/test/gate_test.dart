@@ -284,16 +284,153 @@ void main() {
     expect(find.text('Ignorer cette version'), findsOneWidget);
   });
 
-  testWidgets('About row: up to date, a tap checks again', (tester) async {
-    var (:client, :fetcher) = scenarioClient(semverSpotScenario('up-to-date')!);
-    await tester.pumpWidget(gateApp(client));
-    await settle(tester);
-    expect(find.text('Version 1.0.0'), findsOneWidget);
-    expect(find.text('up to date'), findsOneWidget);
-    var asked = fetcher.questions.length;
-    await tester.tap(find.byKey(const ValueKey('semverspot_about_tile')));
-    await settle(tester);
-    expect(fetcher.questions.length, asked + 1);
+  group('About row: a tap checks and reports', () {
+    final aboutTile = find.byKey(const ValueKey('semverspot_about_tile'));
+    final report = find.byKey(const ValueKey('semverspot_report'));
+
+    testWidgets('up to date', (tester) async {
+      var (:client, :fetcher) = scenarioClient(
+        semverSpotScenario('up-to-date')!,
+      );
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      expect(find.text('Version 1.0.0'), findsOneWidget);
+      expect(find.text('up to date'), findsOneWidget);
+      expect(report, findsNothing);
+      var asked = fetcher.questions.length;
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(fetcher.questions.length, asked + 1);
+      expect(find.text('Version 1.0.0: up to date'), findsOneWidget);
+      // Nothing to do: no button.
+      expect(find.byType(SnackBarAction), findsNothing);
+    });
+
+    testWidgets('a snoozed update: a line with the update button', (
+      tester,
+    ) async {
+      var (:client, fetcher: _) = scenarioClient(
+        semverSpotScenario('available')!,
+      );
+      var actions = <SemverSpotVerdict>[];
+      await tester.pumpWidget(
+        gateApp(client, onAction: (verdict) async => actions.add(verdict)),
+      );
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('semverspot_later')));
+      await settle(tester);
+      expect(_dialog, findsNothing);
+      // Later: hidden for 3 days, but the user asks.
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(_dialog, findsNothing);
+      expect(
+        find.text('Version 1.0.0: update available (1.1.0)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Update'));
+      await settle(tester);
+      expect(actions.single.latest.v?.version.v, '1.1.0');
+    });
+
+    testWidgets('a recommended update, Later: the line says it', (
+      tester,
+    ) async {
+      var (:client, fetcher: _) = scenarioClient(
+        semverSpotScenario('recommended')!,
+      );
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      expect(_dialog, findsOneWidget);
+      // The row behind the dialog says it too.
+      expect(find.text('update recommended (1.2.0)'), findsOneWidget);
+      // Later: hidden until the next start.
+      await tester.tap(find.byKey(const ValueKey('semverspot_later')));
+      await settle(tester);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(_dialog, findsNothing);
+      expect(
+        find.text('Version 1.0.0: update recommended (1.2.0)'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an update the gate shows again: its banner, no line', (
+      tester,
+    ) async {
+      var (:client, fetcher: _) = scenarioClient(
+        semverSpotScenario('web-reload')!,
+      );
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      expect(_banner, findsOneWidget);
+      // Dismissed until the next check: the tap checks, the banner is back
+      // and is the answer.
+      await tester.tap(find.byKey(const ValueKey('semverspot_dismiss')));
+      await settle(tester);
+      expect(_banner, findsNothing);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(_banner, findsOneWidget);
+      expect(report, findsNothing);
+    });
+
+    testWidgets('the service does not answer', (tester) async {
+      var (:client, :fetcher) = scenarioClient(
+        semverSpotScenario('service-down')!,
+      );
+      fetcher.down = true;
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(
+        find.text(
+          'Version 1.0.0: could not check: no answer from the update '
+          'service',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a beta newer than the latest release', (tester) async {
+      var (:client, fetcher: _) = scenarioClient(semverSpotScenario('ahead')!);
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      expect(find.text('newer than the latest release'), findsOneWidget);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(
+        find.text('Version 1.2.0-beta: newer than the latest release'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('opt in, not turned on: the check is off', (tester) async {
+      var (:client, :fetcher) = scenarioClient(
+        semverSpotScenario('available')!,
+        optIn: true,
+      );
+      await tester.pumpWidget(gateApp(client));
+      await settle(tester);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(fetcher.questions, isEmpty);
+      expect(find.text('Version 1.0.0: update checks are off'), findsOneWidget);
+    });
+
+    testWidgets('French', (tester) async {
+      var (:client, fetcher: _) = scenarioClient(
+        semverSpotScenario('up-to-date')!,
+        lang: 'fr',
+      );
+      await tester.pumpWidget(gateApp(client, locale: const Locale('fr')));
+      await settle(tester);
+      await tester.tap(aboutTile);
+      await settle(tester);
+      expect(find.text('Version 1.0.0 : à jour'), findsOneWidget);
+    });
   });
 
   testWidgets('opt in: nothing until turned on in the settings row', (
@@ -316,6 +453,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('semverspot_later')));
     await settle(tester);
     expect(find.textContaining('Last check 2026-12-08'), findsOneWidget);
+
+    // Check now: the update snoozed, a line tells it.
+    await tester.tap(find.byKey(const ValueKey('semverspot_check_now')));
+    await settle(tester);
+    expect(fetcher.questions, hasLength(2));
+    expect(
+      find.text('Version 1.0.0: update available (1.1.0)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a gate in a MaterialApp builder needs no Navigator', (

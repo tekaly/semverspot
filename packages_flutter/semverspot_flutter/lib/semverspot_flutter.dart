@@ -16,7 +16,12 @@ export 'src/store.dart'
     show SemverSpotKvStore, SemverSpotSdbStore, semverSpotSdbStoreDefaultName;
 export 'src/texts.dart' show SemverSpotFlutterTexts;
 export 'src/tiles.dart'
-    show SemverSpotAboutTile, SemverSpotSettingsTile, semverSpotFormatTime;
+    show
+        SemverSpotAboutTile,
+        SemverSpotSettingsTile,
+        semverSpotCheckAndReport,
+        semverSpotCheckWords,
+        semverSpotFormatTime;
 export 'src/widgets.dart'
     show
         SemverSpotBanner,

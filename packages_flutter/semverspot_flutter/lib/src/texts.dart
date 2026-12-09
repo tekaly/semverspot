@@ -96,6 +96,22 @@ class SemverSpotFlutterTexts {
   /// The new version line (`New version 1.1.0`).
   final String newVersion;
 
+  /// An update is recommended (About row, report of a check).
+  final String updateRecommended;
+
+  /// An update is required (About row, report of a check).
+  final String updateRequired;
+
+  /// This version is newer than the latest release (a beta, a build not
+  /// published yet).
+  final String newerThanLatest;
+
+  /// The service did not answer the check asked by the user.
+  final String checkFailed;
+
+  /// The check is off (opt in, not turned on).
+  final String checkOff;
+
   /// Labels in [lang]: every label given.
   const SemverSpotFlutterTexts({
     required this.lang,
@@ -127,6 +143,11 @@ class SemverSpotFlutterTexts {
     required this.neverChecked,
     required this.checking,
     required this.newVersion,
+    this.updateRecommended = 'update recommended',
+    this.updateRequired = 'update required',
+    this.newerThanLatest = 'newer than the latest release',
+    this.checkFailed = 'could not check: no answer from the update service',
+    this.checkOff = 'update checks are off',
   });
 
   /// The English labels.
@@ -203,6 +224,11 @@ class SemverSpotFlutterTexts {
     neverChecked: 'Jamais vérifié',
     checking: 'Vérification…',
     newVersion: 'Nouvelle version',
+    updateRecommended: 'mise à jour recommandée',
+    updateRequired: 'mise à jour obligatoire',
+    newerThanLatest: 'plus récente que la dernière publiée',
+    checkFailed: 'vérification impossible : le service ne répond pas',
+    checkOff: 'la recherche des mises à jour est désactivée',
   );
 
   /// The labels of [lang]: French for `fr`, English otherwise.
@@ -234,6 +260,11 @@ class SemverSpotFlutterTexts {
 
   /// The version line of an About row (`Version 1.0.20`).
   String versionLine(String version) => '$versionWord $version';
+
+  /// The version line followed by [words] (`Version 1.0.20: up to date`,
+  /// `Version 1.0.20 : à jour` in French).
+  String statusLine(String version, String words) =>
+      '${versionLine(version)}${lang == 'fr' ? ' : ' : ': '}$words';
 
   /// A copy with the labels given replaced.
   SemverSpotFlutterTexts copyWith({
@@ -280,5 +311,10 @@ class SemverSpotFlutterTexts {
     neverChecked: neverChecked,
     checking: checking,
     newVersion: newVersion,
+    updateRecommended: updateRecommended,
+    updateRequired: updateRequired,
+    newerThanLatest: newerThanLatest,
+    checkFailed: checkFailed,
+    checkOff: checkOff,
   );
 }

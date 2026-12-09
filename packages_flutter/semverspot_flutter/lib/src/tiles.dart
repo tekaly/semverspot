@@ -8,6 +8,7 @@ import 'package:semverspot/semverspot.dart';
 
 import 'gate.dart';
 import 'texts.dart';
+import 'widgets.dart';
 
 String _two(int value) => value.toString().padLeft(2, '0');
 
@@ -18,8 +19,99 @@ String semverSpotFormatTime(DateTime at) {
       '${_two(local.hour)}:${_two(local.minute)}';
 }
 
-/// The About row: *Version 1.0.20* and *update available* or *up to date*;
-/// a tap opens the update when there is one, checks otherwise.
+/// The words of the verdict of [check] in [texts]: `up to date`, `newer
+/// than the latest release`, `update available (1.1.0)`, `update
+/// recommended (1.1.0)`, `update required (1.1.0)`; `update checks are
+/// off` for a check that did not run (opt in); with [failure], `could not
+/// check...` when the service did not answer (otherwise the words of the
+/// cached verdict).
+///
+/// The same words in every app: the About row, the report of a check asked
+/// by the user ([semverSpotCheckAndReport]).
+String semverSpotCheckWords(
+  SemverSpotFlutterTexts texts,
+  SemverSpotCheck check, {
+  bool failure = true,
+}) {
+  if (check.disabled) {
+    return texts.checkOff;
+  }
+  if (failure && check.error != null) {
+    return texts.checkFailed;
+  }
+  var verdict = check.verdict;
+  var latest = verdict.latest.v?.version.v;
+  String withLatest(String words) =>
+      latest == null ? words : '$words ($latest)';
+  return switch (check.status) {
+    SemverSpotStatus.ok =>
+      verdict.ahead.v == true ? texts.newerThanLatest : texts.upToDate,
+    SemverSpotStatus.available => withLatest(texts.updateAvailable),
+    SemverSpotStatus.recommended => withLatest(texts.updateRecommended),
+    SemverSpotStatus.required => withLatest(texts.updateRequired),
+  };
+}
+
+/// Checks the version now, as the user asked ([controller] of the nearest
+/// [SemverSpotGate] when null), and answers: the gate shows its dialog, its
+/// banner or its required page when the verdict calls for one; otherwise a
+/// line at the bottom of the screen (a [SnackBar] of the nearest
+/// [ScaffoldMessenger]) says what the check found ([semverSpotCheckWords]:
+/// `Version 1.0.20: up to date`), with the update button when there is
+/// an update (a snoozed or skipped one).
+///
+/// [version] is the version shown (the client's when null), [texts] the
+/// labels (the app's locale when null). Returns the check, or null without
+/// a gate.
+Future<SemverSpotCheck?> semverSpotCheckAndReport(
+  BuildContext context, {
+  SemverSpotGateController? controller,
+  String? version,
+  SemverSpotFlutterTexts? texts,
+}) async {
+  controller ??= SemverSpotGate.maybeOf(context);
+  if (controller == null) {
+    return null;
+  }
+  texts ??= SemverSpotFlutterTexts.of(context);
+  version ??= controller.client.versionText;
+  var messenger = ScaffoldMessenger.maybeOf(context);
+  var check = await controller.checkNow();
+  if (controller.prompt != SemverSpotPrompt.none || messenger == null) {
+    return check;
+  }
+  var hasUpdate = !check.disabled && check.status != SemverSpotStatus.ok;
+  var actionLabel = hasUpdate
+      ? semverSpotActionLabel(
+          texts,
+          check.verdict,
+          platform: controller.platform,
+          arch: controller.arch,
+        )
+      : null;
+  var gate = controller;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: const ValueKey('semverspot_report'),
+        content: Text(
+          texts.statusLine(version, semverSpotCheckWords(texts, check)),
+        ),
+        action: actionLabel == null
+            ? null
+            : SnackBarAction(
+                label: actionLabel,
+                onPressed: () => unawaited(gate.update()),
+              ),
+      ),
+    );
+  return check;
+}
+
+/// The About row: *Version 1.0.20* and what the last check found
+/// ([semverSpotCheckWords]: *up to date*, *update available (1.1.0)*...); a
+/// tap checks again and reports ([semverSpotCheckAndReport]).
 ///
 /// Reads the nearest [SemverSpotGate] (or [controller]); without one it
 /// shows the version only.
@@ -56,22 +148,18 @@ class SemverSpotAboutTile extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        var status = controller.verdict?.status.v;
+        var lastCheck = controller.lastCheck;
         var hasUpdate =
-            status == SemverSpotStatus.available ||
-            status == SemverSpotStatus.recommended ||
-            status == SemverSpotStatus.required;
+            lastCheck != null &&
+            !lastCheck.disabled &&
+            lastCheck.status != SemverSpotStatus.ok;
         String? subtitle;
         if (controller.checking) {
           subtitle = texts.checking;
-        } else if (hasUpdate) {
-          var latest = controller.verdict?.latest.v?.version.v;
-          subtitle = latest == null
-              ? texts.updateAvailable
-              : '${texts.updateAvailable} ($latest)';
-        } else if (controller.lastCheck != null &&
-            !controller.lastCheck!.disabled) {
-          subtitle = texts.upToDate;
+        } else if (lastCheck != null && !lastCheck.disabled) {
+          // The verdict known, the cached one when the service did not
+          // answer: a tap says so.
+          subtitle = semverSpotCheckWords(texts, lastCheck, failure: false);
         }
         return ListTile(
           key: const ValueKey('semverspot_about_tile'),
@@ -83,7 +171,12 @@ class SemverSpotAboutTile extends StatelessWidget {
           title: Text(texts.versionLine(version)),
           subtitle: subtitle == null ? null : Text(subtitle),
           onTap: () => unawaited(
-            hasUpdate ? controller.update() : controller.checkNow(),
+            semverSpotCheckAndReport(
+              context,
+              controller: controller,
+              version: version,
+              texts: texts,
+            ),
           ),
         );
       },
@@ -138,7 +231,13 @@ class SemverSpotSettingsTile extends StatelessWidget {
                     key: const ValueKey('semverspot_check_now'),
                     onPressed: controller.checking
                         ? null
-                        : () => unawaited(controller.checkNow()),
+                        : () => unawaited(
+                            semverSpotCheckAndReport(
+                              context,
+                              controller: controller,
+                              texts: texts,
+                            ),
+                          ),
                     icon: const Icon(Icons.refresh_rounded),
                     label: Text(texts.checkNow),
                   ),

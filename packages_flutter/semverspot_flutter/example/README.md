@@ -38,6 +38,11 @@ start and shows the dialog *Update available*: the new version, its notes,
 - **Later**, then **Restart app** (under the frame): no dialog, the app
   waits before asking again. **Reset device** is a fresh install: the
   dialog again.
+- The version row of the demo app (*Version 1.0.0*, *update available
+  (1.1.0)*): a tap checks again and answers, the dialog when it shows
+  again, else a line at the bottom (*Version 1.0.0: update available
+  (1.1.0)* and *Update* after **Later**; *up to date*, *could not check*
+  in the scenarios that give them).
 - **Skip this version**: no dialog for 1.1.0 any more; a newer release
   will show it again.
 
