@@ -1,4 +1,6 @@
 ## 0.1.0
 
 - First version (not published): models, rule engine, client, fetchers,
-  backend and publish clients, the `semverspot` command, the scenario table.
+  backend and publish clients, the `semverspot` command, the scenario table;
+  the keys file of a deploy machine (`semverspot keys`) and the publish line
+  of a deploy tool (`semverSpotPublishRelease`, `semverspot_io.dart`).

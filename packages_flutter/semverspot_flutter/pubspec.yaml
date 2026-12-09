@@ -19,7 +19,12 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ">=1.5.0"
-  semverspot: ">=0.1.0"
+  # Not on pub.dev: from git, as the apps take this package (the
+  # workspace member wins inside this repository).
+  semverspot:
+    git:
+      url: https://github.com/tekaly/semverspot
+      path: packages/semverspot
   idb_shim: ">=2.9.4"
   # Not on pub.dev: a git dependency.
   tekartik_prefs:

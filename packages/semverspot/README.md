@@ -58,6 +58,35 @@ semverspot release --track android-play --version 1.0.24 --build 63
 
 or `SemverSpotPublishClient(publishKey: ...)` from Dart.
 
+The publish key is a secret: never an argument (it would stay in the shell
+history and the CI logs) nor a file of a repository. A CI gives it in
+`SEMVERSPOT_PUBLISH_KEY`; a deploy machine keeps it in its keys file,
+outside the repositories (`~/.config/semverspot/keys.json`, readable by its
+owner only; `%APPDATA%\semverspot\keys.json` on Windows;
+`SEMVERSPOT_KEYS_FILE` to choose), one key per project and per api:
+
+```sh
+semverspot keys set chordelio      # asks for the key, never echoed
+semverspot keys list               # masked: ssp_publish_…a1b2
+semverspot publish --project chordelio --track web --version 1.0.24 --build 63
+```
+
+A Dart deploy tool publishes once its deploy succeeded, with
+`package:semverspot/semverspot_io.dart`:
+
+```dart
+await semverSpotPublishRelease(
+  project: 'chordelio', // its key in the keys file
+  track: 'web',
+  version: '1.0.24+63',
+  apiUrl: 'https://api.semverspot.example',
+);
+```
+
+Without a key, or when the service refuses or does not answer, it writes
+why to stderr and returns null: a deploy never fails because of SemverSpot
+(`strict: true` to throw instead).
+
 ## Without the service
 
 `SemverSpotSimulatedFetcher` runs the rule engine on rules you give it (the

@@ -6,19 +6,23 @@
 /// semverspot release --track android-play --version 1.0.24 --build 63
 /// semverspot latest
 /// semverspot check --version 1.0.20 --platform android --source play
+/// semverspot keys set chordelio      # the publish key read from stdin
+/// semverspot keys list
+/// semverspot publish --project chordelio --track web --version 1.0.24
 /// ```
 ///
 /// The api root comes from `--api` or `SEMVERSPOT_API_URL`; the publish key
-/// from `SEMVERSPOT_PUBLISH_KEY` (never an argument: it would stay in the
-/// shell history and the CI logs), the app key from `--key` or
-/// `SEMVERSPOT_APP_KEY`.
+/// from `SEMVERSPOT_PUBLISH_KEY` (a CI), else, with `--project`, from the
+/// keys file of the machine (`semverspot keys`, outside the repositories);
+/// never an argument (it would stay in the shell history and the CI logs).
+/// The app key from `--key` or `SEMVERSPOT_APP_KEY`.
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
-import 'package:semverspot/semverspot.dart';
+import 'package:semverspot/semverspot_io.dart';
 
 Future<void> main(List<String> arguments) async {
   initSemverSpotBuilders();
@@ -36,7 +40,8 @@ Future<void> main(List<String> arguments) async {
         ..addCommand(_PublishCommand())
         ..addCommand(_ReleaseCommand())
         ..addCommand(_LatestCommand())
-        ..addCommand(_CheckCommand());
+        ..addCommand(_CheckCommand())
+        ..addCommand(_KeysCommand());
   try {
     await runner.run(arguments);
   } on UsageException catch (e) {
@@ -53,10 +58,28 @@ String _apiUrl(Command<void> command) =>
     Platform.environment['SEMVERSPOT_API_URL'] ??
     semverSpotDefaultApiUrl;
 
-String _publishKey() {
-  var key = Platform.environment['SEMVERSPOT_PUBLISH_KEY'];
-  if (key == null || key.isEmpty) {
-    throw UsageException('SEMVERSPOT_PUBLISH_KEY is not set', '');
+/// `SEMVERSPOT_PUBLISH_KEY`, else the key of `--project` in the keys file.
+Future<String> _publishKey(Command<void> command) async {
+  var key = Platform.environment[semverSpotPublishKeyEnv];
+  if (key != null && key.isNotEmpty) {
+    return key;
+  }
+  var project = command.argResults?.option('project');
+  if (project == null || project.isEmpty) {
+    throw UsageException(
+      '$semverSpotPublishKeyEnv is not set (or give --project, its key in '
+      'the keys file)',
+      command.usage,
+    );
+  }
+  var apiUrl = _apiUrl(command);
+  key = await SemverSpotKeysFile().get(project, apiUrl: apiUrl);
+  if (key == null) {
+    throw UsageException(
+      'no publish key for $project on $apiUrl in the keys file '
+      '(semverspot keys set $project)',
+      command.usage,
+    );
   }
   return key;
 }
@@ -68,6 +91,12 @@ void _printJson(Object? value) {
 abstract class _TrackVersionCommand extends Command<void> {
   _TrackVersionCommand() {
     argParser
+      ..addOption(
+        'project',
+        help:
+            'The project whose publish key the keys file holds (without '
+            '$semverSpotPublishKeyEnv).',
+      )
       ..addOption('track', help: 'The track id (web, android-play...).')
       ..addOption('version', help: 'The version (1.0.24).')
       ..addOption('build', help: 'The build number (63).')
@@ -151,7 +180,7 @@ class _PublishCommand extends _TrackVersionCommand {
       request.rollout.v = int.tryParse(rollout);
     }
     var result = await SemverSpotPublishClient(
-      publishKey: _publishKey(),
+      publishKey: await _publishKey(this),
       apiUrl: _apiUrl(this),
     ).publish(request);
     _printJson(result.toMap());
@@ -179,7 +208,7 @@ class _ReleaseCommand extends _TrackVersionCommand {
       request.releasedAt.v = at;
     }
     var result = await SemverSpotPublishClient(
-      publishKey: _publishKey(),
+      publishKey: await _publishKey(this),
       apiUrl: _apiUrl(this),
     ).release(request);
     _printJson(result.toMap());
@@ -274,5 +303,112 @@ class _CheckCommand extends _AppKeyCommand {
       apiUrl: _apiUrl(this),
     ).check(info.toQuestion(appKey: _appKey));
     _printJson(verdict.toMap());
+  }
+}
+
+/// `semverspot keys`: the publish keys of this machine.
+class _KeysCommand extends Command<void> {
+  @override
+  String get name => 'keys';
+
+  @override
+  String get description =>
+      'The publish keys of this machine, in one file outside the '
+      'repositories (${semverSpotDefaultKeysPath()}).';
+
+  _KeysCommand() {
+    addSubcommand(_KeysSetCommand());
+    addSubcommand(_KeysListCommand());
+    addSubcommand(_KeysRemoveCommand());
+  }
+}
+
+abstract class _KeysProjectCommand extends Command<void> {
+  String get _project {
+    var rest = argResults!.rest;
+    if (rest.length != 1) {
+      usageException('the project name is required');
+    }
+    return rest.single;
+  }
+}
+
+class _KeysSetCommand extends _KeysProjectCommand {
+  @override
+  String get name => 'set';
+
+  @override
+  String get description =>
+      'Saves the publish key of a project for the api (--api), read from '
+      'stdin.';
+
+  @override
+  String get invocation => 'semverspot keys set <project>';
+
+  @override
+  Future<void> run() async {
+    var project = _project;
+    if (stdin.hasTerminal) {
+      stdout.write('Publish key of $project: ');
+      stdin.echoMode = false;
+    }
+    String? key;
+    try {
+      key = stdin.readLineSync()?.trim();
+    } finally {
+      if (stdin.hasTerminal) {
+        stdin.echoMode = true;
+        stdout.writeln();
+      }
+    }
+    if (key == null || key.isEmpty) {
+      usageException('no key given');
+    }
+    var apiUrl = _apiUrl(this);
+    try {
+      await SemverSpotKeysFile().set(project, key, apiUrl: apiUrl);
+    } on ArgumentError catch (e) {
+      usageException('${e.message}');
+    }
+    stdout.writeln(
+      '$project on $apiUrl: ${semverSpotMaskKey(key)} saved in '
+      '${semverSpotDefaultKeysPath()}',
+    );
+  }
+}
+
+class _KeysListCommand extends Command<void> {
+  @override
+  String get name => 'list';
+
+  @override
+  String get description => 'Lists the keys (masked).';
+
+  @override
+  Future<void> run() async {
+    for (var entry in await SemverSpotKeysFile().list()) {
+      stdout.writeln(entry);
+    }
+  }
+}
+
+class _KeysRemoveCommand extends _KeysProjectCommand {
+  @override
+  String get name => 'remove';
+
+  @override
+  String get description => 'Removes the key of a project for the api.';
+
+  @override
+  String get invocation => 'semverspot keys remove <project>';
+
+  @override
+  Future<void> run() async {
+    var project = _project;
+    var apiUrl = _apiUrl(this);
+    var removed = await SemverSpotKeysFile().remove(project, apiUrl: apiUrl);
+    stdout.writeln(
+      removed ? '$project on $apiUrl removed' : 'no key of $project on $apiUrl',
+    );
   }
 }
